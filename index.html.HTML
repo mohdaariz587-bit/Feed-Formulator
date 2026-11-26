@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoultryMix Pro — Multi-Phase Feed Optimizer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 1; }
+    .transition-all { transition: all 0.2s ease-in-out; }
+    @media print { .no-print { display: none !important; } body { background: white; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-emerald-950 text-white border-b border-emerald-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 flex items-center justify-center text-emerald-950 font-extrabold text-xl shadow-sm">
+          <i class="fa-solid fa-kiwi-bird"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight">PoultryMix Pro</h1>
+            <span class="text-xs font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-200 border border-emerald-700">
+              Multi-Phase Formulator
+            </span>
+          </div>
+          <p class="text-xs text-emerald-300">Least-Cost Simplex Engine with Searchable Database</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <button onclick="copyMillSheet()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-emerald-950 flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+          <i class="fa-solid fa-copy"></i> Copy Mill Sheet
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- SECTION 1: FLOCK PROFILE, BATCH SETTINGS & UNIT ECONOMICS KPIs -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      
+      <!-- Flock & Batch Parameters Card -->
+      <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3 gap-2">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-emerald-700"></i>
+              <h2 class="text-sm font-bold text-slate-800 uppercase tracking-wider hidden sm:block">Flock Settings</h2>
+            </div>
+            
+            <!-- Phase Selector UI -->
+            <select id="phaseSelector" onchange="applySelectedPhase()" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-1.5 rounded border border-emerald-300 outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer shadow-sm">
+              <optgroup label="Rearing Period">
+                <option value="chick">Chick (up to 400g BW)</option>
+                <option value="grower">Grower (to 750g BW)</option>
+                <option value="developer">Developer (pre-lay -14d)</option>
+                <option value="prelay">Prelay (up to 0.5% prod)</option>
+              </optgroup>
+              <optgroup label="Laying Period">
+                <option value="phase1">Phase I (0.5% prod to 30W)</option>
+                <option value="phase2" selected>Phase II (31 to 55W)</option>
+                <option value="phase3">Phase III (56 to 80W)</option>
+                <option value="phase4">Phase IV (81W+)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <label class="block text-slate-500 font-medium mb-1">Batch Size (kg)</label>
+              <input id="inputBatchSize" type="number" step="0.0001" min="1" value="100" onchange="recalculateAll()" class="w-full font-bold text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <label class="block text-slate-500 font-medium mb-1">Intake (g/hen/day)</label>
+              <input id="inputIntake" type="number" step="0.0001" min="10" max="300" value="105" onchange="onIntakeChange()" class="w-full font-bold text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <label class="block text-slate-500 font-medium mb-1">Hen-Day Prod (%)</label>
+              <input id="inputProdPct" type="number" step="0.0001" min="0" max="100" value="92" onchange="recalculateAll()" class="w-full font-bold text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <label class="block text-slate-500 font-medium mb-1">Egg Weight (g)</label>
+              <input id="inputEggWeight" type="number" step="0.0001" min="0" max="100" value="50" onchange="recalculateAll()" class="w-full font-bold text-sm text-slate-900 bg-white border border-slate-300 rounded-lg px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div class="bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200 flex flex-col justify-center col-span-2">
+              <span class="text-emerald-700 font-medium text-[11px]">Daily Egg Mass Output</span>
+              <span id="displayEggMass" class="text-sm font-extrabold text-emerald-950 mt-0.5">46.0000 g/day</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Live Economic & Formulation KPI Cards -->
+      <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Formula Cost</span>
+            <div id="kpiCost100kg" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">₹0.0000</div>
+            <div id="kpiScaledBatchCost" class="text-[11px] font-medium text-emerald-700 mt-1">Batch: ₹0.0000</div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>50kg Bag:</span>
+            <strong id="kpiBag50kg" class="text-slate-800">₹0.0000</strong>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Cost per kg Feed</span>
+            <div id="kpiCostPerKg" class="text-lg sm:text-xl font-extrabold text-emerald-700 mt-1">₹0.0000</div>
+            <div class="text-[11px] text-slate-500 mt-1">Cost / Hen / Day: <strong id="kpiCostPerHenDay" class="text-slate-800">₹0.0000</strong></div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>FCR:</span>
+            <strong id="kpiFCR" class="text-slate-700">0.0000</strong>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Cost / kg Egg Mass</span>
+            <div id="kpiCostPerEggMass" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1">₹0.0000</div>
+            <div class="text-[11px] text-slate-500 mt-1">Cost / Egg: <strong id="kpiCostPerEgg" class="text-slate-800">₹0.0000</strong></div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Market Comp:</span>
+            <input id="inputCompetitorBag" type="number" step="10" min="100" value="1950" onchange="recalculateAll()" class="w-16 bg-slate-50 border border-slate-200 rounded text-right px-1" />
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Savings vs Market</span>
+            <div id="kpiSavingsPerBag" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1">+₹0.0000</div>
+            <div id="kpiSavingsPerTon" class="text-[11px] font-medium text-emerald-700 mt-1">Per Ton: +₹0.0000</div>
+          </div>
+          <div class="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <span class="text-slate-500">Targets:</span>
+            <span id="kpiTargetsBadge" class="font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0 / 20</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- SECTION 2: MAIN WORKSPACE (STEP 1: INGREDIENTS | STEP 2 & 3: EDITABLE TARGETS AUDIT & OUTPUTS) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- LEFT COLUMN: ACTIVE WORKSPACE INGREDIENTS -->
+      <div class="lg:col-span-7 space-y-6">
+        
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+                <h2 class="text-base font-bold text-slate-900">Active Workspace Ingredients</h2>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Set bounds and click <strong>Optimize</strong> to calculate least-cost limits.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button onclick="optimizeFormula('max_energy')" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 shadow-sm flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-bolt text-amber-500"></i> Max Energy
+              </button>
+              <button onclick="optimizeFormula('least_cost')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md hover:shadow-lg flex items-center gap-2 transition cursor-pointer">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Optimize Formula
+              </button>
+            </div>
+          </div>
+
+          <div class="px-4 py-2.5 bg-slate-100/80 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+            <div class="flex items-center gap-2">
+              <button onclick="openDbModal()" class="px-3 py-1.5 rounded-lg font-bold bg-slate-800 text-white hover:bg-slate-700 flex items-center gap-1.5 transition shadow-sm cursor-pointer">
+                <i class="fa-solid fa-database"></i> Search &amp; Add Materials
+              </button>
+              <button onclick="toggleMatrixView()" id="btnMatrixToggle" class="px-2.5 py-1.5 rounded-lg font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-table-cells text-emerald-600"></i> <span id="matrixToggleText">Show COA Matrix</span>
+              </button>
+            </div>
+            <div class="flex items-center gap-2 text-slate-600">
+              <span>Total Weight:</span>
+              <span id="badgeTotalWeight" class="font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">0.0000 kg</span>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-3 pl-4 pr-2 w-8 text-center">Use</th>
+                  <th class="py-3 px-2">Workspace Material</th>
+                  <th class="py-3 px-2 text-right w-24">Price (₹/kg)</th>
+                  <th class="py-3 px-2 text-right w-20" title="Minimum Inclusion %">Min (%)</th>
+                  <th class="py-3 px-2 text-right w-20" title="Maximum Inclusion %">Max (%)</th>
+                  <th class="py-3 px-2 text-right w-24 bg-emerald-50/60 text-emerald-900">Formula (%)</th>
+                  <th class="py-3 px-2 text-right w-24">Batch (kg)</th>
+                  <th class="py-3 px-2 text-right w-24">Cost (₹)</th>
+                  <th class="py-3 pl-2 pr-4 text-center w-10"><i class="fa-solid fa-trash-can"></i></th>
+                </tr>
+              </thead>
+              <tbody id="ingredientTableBody" class="divide-y divide-slate-200 text-xs">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Expandable Matrix -->
+          <div id="nutrientMatrixContainer" class="hidden border-t border-slate-200 bg-slate-50 p-4">
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="w-full text-left border-collapse text-[11px] whitespace-nowrap min-w-max">
+                <thead>
+                  <tr class="bg-slate-100 border-b border-slate-200 font-bold text-slate-600">
+                    <th class="py-2 px-2.5">Ingredient</th>
+                    <th class="py-2 px-2 text-right">ME (kcal)</th>
+                    <th class="py-2 px-2 text-right">CP (%)</th>
+                    <th class="py-2 px-2 text-right">CF (%)</th>
+                    <th class="py-2 px-2 text-right">EE (%)</th>
+                    <th class="py-2 px-2 text-right">dLys (%)</th>
+                    <th class="py-2 px-2 text-right">dMet (%)</th>
+                    <th class="py-2 px-2 text-right">dMet+Cys (%)</th>
+                    <th class="py-2 px-2 text-right">dThr (%)</th>
+                    <th class="py-2 px-2 text-right">dTrp (%)</th>
+                    <th class="py-2 px-2 text-right">dArg (%)</th>
+                    <th class="py-2 px-2 text-right">dIso (%)</th>
+                    <th class="py-2 px-2 text-right">dVal (%)</th>
+                    <th class="py-2 px-2 text-right">Ca (%)</th>
+                    <th class="py-2 px-2 text-right">avP (%)</th>
+                    <th class="py-2 px-2 text-right">Na (%)</th>
+                    <th class="py-2 px-2 text-right">Cl (%)</th>
+                    <th class="py-2 px-2 text-right">K (%)</th>
+                    <th class="py-2 px-2 text-right">LA (%)</th>
+                  </tr>
+                </thead>
+                <tbody id="matrixEditorBody" class="divide-y divide-slate-100">
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: TARGETS AUDIT & SHADOW PRICING -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">2</span>
+                <h2 class="text-base font-bold text-slate-900">20-Parameter Targets</h2>
+                <span id="solverModeBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200">Least-Cost</span>
+              </div>
+            </div>
+            <div id="auditSummaryPill" class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300">
+              0 / 20 PASS
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <th class="py-2.5 pl-4 pr-2">Nutrient</th>
+                  <th class="py-2.5 px-2 text-right">Target</th>
+                  <th class="py-2.5 px-2 text-right">Formula (4 Dec)</th>
+                  <th class="py-2.5 pl-2 pr-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="nutrientAuditBody" class="divide-y divide-slate-200 text-xs">
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50/60">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">3</span>
+              <h2 class="text-base font-bold text-slate-900">Shadow Pricing Analytics</h2>
+            </div>
+            <div class="flex gap-2 mt-3 border-b border-slate-200 pb-2">
+              <button onclick="switchShadowTab('ingredients')" id="tabBtnIngShadow" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-700 text-white transition cursor-pointer">Ingredients</button>
+              <button onclick="switchShadowTab('nutrients')" id="tabBtnNutShadow" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer">Nutrients</button>
+            </div>
+          </div>
+          <div id="panelIngShadow" class="p-4 overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="shadowIngredientBody" class="divide-y divide-slate-100"></tbody></table></div>
+          <div id="panelNutShadow" class="hidden p-4 overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><tbody id="shadowNutrientBody" class="divide-y divide-slate-100"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL: SEARCHABLE MASTER DATABASE -->
+  <div id="modalDbSearch" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full border border-slate-200 shadow-xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 bg-emerald-950 text-white flex items-center justify-between shrink-0">
+        <h3 class="text-sm font-bold flex items-center gap-2"><i class="fa-solid fa-database text-amber-400"></i> Master Database Overlay</h3>
+        <button onclick="closeDbModal()" class="text-emerald-200 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-4 bg-slate-50 border-b border-slate-200 shrink-0">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input id="dbSearchInput" type="text" oninput="renderDbModal()" placeholder="Search 55 materials (e.g. Soya, Marble, Oil)..." class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium text-slate-800" />
+        </div>
+      </div>
+      <div class="p-0 overflow-y-auto flex-1">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-slate-100 sticky top-0 border-b border-slate-200">
+            <tr class="font-bold text-slate-500 uppercase tracking-wider">
+              <th class="py-2.5 pl-5 pr-2">Material</th>
+              <th class="py-2.5 px-2 text-right">Price (₹)</th>
+              <th class="py-2.5 px-2 text-right">CP (%)</th>
+              <th class="py-2.5 px-2 text-right">ME (kcal)</th>
+              <th class="py-2.5 pl-2 pr-5 text-center">Action</th>
+            </tr>
+          </thead>
+          <tbody id="dbModalList" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+      <div class="p-4 border-t border-slate-200 bg-white shrink-0 flex items-center justify-end gap-2">
+        <button onclick="closeDbModal()" class="px-5 py-2 rounded-xl font-bold bg-slate-800 hover:bg-slate-700 text-white shadow-sm transition cursor-pointer">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl border border-slate-700">
+    <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+    <span id="toastMessage">Updated!</span>
+  </div>
+
+  <script>
+    /* 1. STRICT 4-DECIMAL FORMATTERS */
+    function fmt4(val) {
+      const num = Number(val);
+      return isNaN(num) ? '0.0000' : (Math.abs(num) < 1e-12 ? 0 : num).toFixed(4);
+    }
+    function fmtCurrency4(val) {
+      const num = Number(val);
+      return isNaN(num) ? '0.0000' : (Math.abs(num) < 1e-12 ? 0 : num).toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+    }
+
+    /* 2. SANITIZED MASTER DATABASE & PHASE DICTIONARY */
+    const MASTER_INGREDIENT_DB = [
+      {"id":"maize","name":"MAIZE","price":13.0,"ME":3236.6001,"CP":9.0,"dLys":0.2482,"dMet":0.1762,"dMetCys":0.3509,"dThr":0.2913,"Ca":0.0809,"avP":0.0607,"Na":0.0506,"Cl":0.0405,"isEssential":true,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"wheat13","name":"Wheat (13%)","price":22.0,"ME":1522.32,"CP":13.0,"dLys":0.5,"dMet":0.2,"dMetCys":0.4,"dThr":0.4,"Ca":0.05,"avP":0.1,"Na":0.1,"Cl":0.1,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"brrice","name":"Br.RICE","price":22.0,"ME":3194.3375,"CP":9.0,"dLys":0.185,"dMet":0.077,"dMetCys":0.145,"dThr":0.216,"Ca":0.04,"avP":0.05,"Na":0.03,"Cl":0.3,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"dorb","name":"DORB","price":9.0,"ME":2032.6625,"CP":13.0,"dLys":0.222,"dMet":0.0924,"dMetCys":0.1604,"dThr":0.288,"Ca":0.1,"avP":0.2,"Na":0.1,"Cl":0.07,"isEssential":true,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"bajra","name":"Bajra","price":21.0,"ME":3000.0,"CP":10.5,"dLys":0.243,"dMet":0.279,"dMetCys":0.358,"dThr":0.083,"Ca":0.09,"avP":0.2,"Na":0.06,"Cl":0.1,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"ddgs55","name":"DDGS 55%","price":26.5,"ME":3165.0,"CP":55.0,"dLys":1.1464,"dMet":0.801,"dMetCys":1.351,"dThr":1.2579,"Ca":0.05,"avP":0.05,"Na":0.06,"Cl":0.05,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"hipro500","name":"Hipro 50.0%","price":39.0,"ME":2370.9661,"CP":50.0,"dLys":2.7056,"dMet":0.585,"dMetCys":1.138,"dThr":1.577,"Ca":0.25,"avP":0.2299,"Na":0.04,"Cl":0.04,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"fullfatsoya","name":"FULL FAT SOYA","price":35.35,"ME":3769.5,"CP":38.0,"dLys":2.2,"dMet":0.4664,"dMetCys":0.9561,"dThr":1.2464,"Ca":0.24,"avP":0.2,"Na":0.01,"Cl":0.03,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"soya146","name":"SOYA","price":36.0,"ME":2269.5415,"CP":46.0,"dLys":2.5152,"dMet":0.5398,"dMetCys":1.0297,"dThr":1.4766,"Ca":0.25,"avP":0.25,"Na":0.04,"Cl":0.04,"isEssential":true,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"riceglutenmeal65","name":"Rice gluten meal 65%","price":39.0,"ME":2842.18,"CP":65.0,"dLys":1.2963,"dMet":1.1264,"dMetCys":1.9564,"dThr":1.3448,"Ca":0.2,"avP":0.15,"Na":0.07,"Cl":0.55,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"turmericoil","name":"Turmeric oil","price":33.0,"ME":8800.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"turmericdoc","name":"Turmeric DOC","price":8.0,"ME":2275.32,"CP":9.0,"dLys":0.242,"dMet":0.146,"dMetCys":0.26,"dThr":0.405,"Ca":1.0,"avP":0.2,"Na":0.04,"Cl":0.05,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"marblegrit","name":"Marble Grit","price":3.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":36.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"maizegluten60","name":"MAIZE GLUTEN 60%","price":40.5,"ME":3522.63,"CP":60.0,"dLys":0.7904,"dMet":1.388,"dMetCys":1.98,"dThr":1.5879,"Ca":0.1,"avP":0.2,"Na":0.1,"Cl":0.03,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"mintrexcu","name":"Mintrex Cu","price":500.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"mintrexzn","name":"Mintrex Zn","price":500.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"mcp","name":"MCP","price":50.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":17.0,"avP":21.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"rboil","name":"RB oil","price":65.0,"ME":8800.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"lsp","name":"LSP","price":3.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":36.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":8.0,"max":15.0,"qty":0.0},
+      {"id":"saltpure","name":"Salt pure","price":3.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":39.0,"Cl":60.0,"isEssential":true,"min":0.0,"max":0.3,"qty":0.0},
+      {"id":"dcp","name":"DCP","price":35.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":23.0,"avP":16.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":5.0,"qty":0.0},
+      {"id":"sodiumsulphate","name":"Sodium Sulphate","price":28.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":19.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"vitaminbreeder","name":"Vitamin Breeder","price":650.0,"ME":0.0,"CP":0.0,"dLys":8.0,"dMet":10.0,"dMetCys":10.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"supliminavp","name":"Suplimin AVP","price":55.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"sodiumbicarbonate","name":"Sodium bi-carbonate","price":33.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":27.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"lysinehcl","name":"Lysine HCl","price":135.0,"ME":0.0,"CP":78.0,"dLys":78.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":0.5,"qty":0.0},
+      {"id":"dlm","name":"DLM","price":230.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":99.0,"dMetCys":99.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":0.5,"qty":0.0},
+      {"id":"biplexpowerpack","name":"Biplex Power Pack","price":280.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.1,"max":0.5,"qty":0.0},
+      {"id":"superminorg","name":"Supermin ORG","price":235.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"closbio","name":"Clos Bio","price":900.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"hepatocare","name":"Hepatocare","price":60.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"venzyme","name":"Venzyme","price":100.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"lthreonine","name":"L Threonine","price":140.0,"ME":0.0,"CP":98.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":99.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":true,"min":0.0,"max":0.5,"qty":0.0},
+      {"id":"toxfin360","name":"Toxfin 360","price":230.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"axtraphy5000","name":"Axtra Phy 5000","price":450.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"verginamycin","name":"Verginamycin","price":750.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"cholinechloride","name":"Choline chloride","price":90.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"betafin","name":"Betafin","price":360.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"provimax","name":"Provimax","price":120.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"hyd","name":"Hy D","price":1300.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"vitaminc","name":"Vitamin C","price":240.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"biocholine","name":"Biocholine","price":90.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"acidifier","name":"Acidifier","price":135.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"immutas","name":"Immutas","price":1070.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"polyzyme","name":"Polyzyme","price":105.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"potassiumchloride","name":"Potassium Chloride","price":30.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":47.0,"K":50.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"tylosinphosphate10","name":"Tylosin Phosphate 10%","price":530.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"agrinine","name":"Agrinine","price":800.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"biod","name":"Bio D","price":450.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"larvadaxgold","name":"Larvadax Gold","price":350.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"asprine","name":"Asprine","price":430.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"alterion","name":"Alterion","price":350.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"vitamine","name":"Vitamin E","price":800.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"ctc15","name":"CTC 15%","price":230.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":4.0,"Cl":5.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0},
+      {"id":"colidoxsp","name":"Colidox Sp","price":170.0,"ME":0.0,"CP":0.0,"dLys":0.0,"dMet":0.0,"dMetCys":0.0,"dThr":0.0,"Ca":0.0,"avP":0.0,"Na":0.0,"Cl":0.0,"isEssential":false,"min":0.0,"max":100.0,"qty":0.0}
+    ];
+
+    // Dynamic Database Patching for Secondary Parameters
+    MASTER_INGREDIENT_DB.forEach(ing => {
+      ['CF', 'EE', 'dTrp', 'dArg', 'dIso', 'dVal', 'K', 'LA'].forEach(k => { if (ing[k] === undefined) ing[k] = 0; });
+      const n = ing.name.toLowerCase();
+      if (n.includes('maize')) { ing.CF=2.2; ing.EE=3.8; ing.dTrp=0.06; ing.dArg=0.35; ing.dIso=0.25; ing.dVal=0.35; ing.K=0.30; ing.LA=2.0; }
+      else if (n.includes('soya')) { ing.CF=6.0; ing.EE=1.5; ing.dTrp=0.50; ing.dArg=3.10; ing.dIso=1.80; ing.dVal=1.90; ing.K=2.00; ing.LA=0.5; }
+      else if (n.includes('dorb') || n.includes('bran')) { ing.CF=10.0; ing.EE=1.5; ing.dTrp=0.15; ing.dArg=0.90; ing.dIso=0.40; ing.dVal=0.60; ing.K=1.50; ing.LA=4.0; }
+      else if (n.includes('wheat')) { ing.CF=2.5; ing.EE=1.5; ing.dTrp=0.12; ing.dArg=0.45; ing.dIso=0.35; ing.dVal=0.40; ing.K=0.40; ing.LA=1.0; }
+      else if (n.includes('oil')) { ing.EE=99.0; ing.LA=45.0; }
+      else if (n.includes('bajra')) { ing.CF=2.0; ing.EE=4.5; ing.dTrp=0.10; ing.dArg=0.40; ing.dIso=0.30; ing.dVal=0.40; ing.K=0.40; ing.LA=2.0; }
+    });
+
+    const FLOCK_PHASES = {
+      chick: { label: "Chick", isLaying: false, intake: 30, prod: 0, egg: 0, targets: { ME: 2900, CP: 20.50, CF_Min: 3.50, CF_Max: 5.00, EE_Min: 3.50, EE_Max: 8.00, dLys: 1.00, dMet: 0.50, dMetCys: 0.76, dThr: 0.67, dTrp: 0.20, dArg: 1.18, dIso: 0.74, dVal: 0.81, Ca: 1.05, avP: 0.48, Na: 0.20, Cl: 0.20, K: 0.92, LA: 1.50 } },
+      grower: { label: "Grower", isLaying: false, intake: 50, prod: 0, egg: 0, targets: { ME: 2850, CP: 18.50, CF_Min: 4.00, CF_Max: 5.50, EE_Min: 3.00, EE_Max: 8.00, dLys: 0.90, dMet: 0.45, dMetCys: 0.70, dThr: 0.60, dTrp: 0.18, dArg: 1.08, dIso: 0.67, dVal: 0.75, Ca: 1.05, avP: 0.46, Na: 0.18, Cl: 0.18, K: 0.87, LA: 1.30 } },
+      developer: { label: "Developer", isLaying: false, intake: 70, prod: 0, egg: 0, targets: { ME: 2700, CP: 16.50, CF_Min: 5.00, CF_Max: 6.50, EE_Min: 3.00, EE_Max: 8.00, dLys: 0.70, dMet: 0.38, dMetCys: 0.60, dThr: 0.49, dTrp: 0.16, dArg: 0.84, dIso: 0.56, dVal: 0.67, Ca: 1.05, avP: 0.42, Na: 0.18, Cl: 0.18, K: 0.86, LA: 1.25 } },
+      prelay: { label: "Prelay", isLaying: false, intake: 85, prod: 0.5, egg: 40, targets: { ME: 2700, CP: 17.00, CF_Min: 4.50, CF_Max: 6.50, EE_Min: 3.00, EE_Max: 8.00, dLys: 0.73, dMet: 0.41, dMetCys: 0.64, dThr: 0.50, dTrp: 0.16, dArg: 0.88, dIso: 0.59, dVal: 0.67, Ca: 2.20, avP: 0.42, Na: 0.18, Cl: 0.18, K: 0.84, LA: 1.50 } },
+      phase1: { label: "Phase I", isLaying: true, intake: 100, prod: 94, egg: 45, targets: { ME: 2650, CP: 17.00, CF_Min: 4.00, CF_Max: 6.00, EE_Min: 3.00, EE_Max: 8.00, dLys: 0.75, dMet: 0.45, dMetCys: 0.675, dThr: 0.53, dTrp: 0.17, dArg: 0.82, dIso: 0.60, dVal: 0.68, Ca: 4.00, avP: 0.40, Na: 0.18, Cl: 0.20, K: 0.78, LA: 1.20 } },
+      phase2: { label: "Phase II", isLaying: true, intake: 105, prod: 92, egg: 50, targets: { ME: 2600, CP: 16.75, CF_Min: 4.50, CF_Max: 6.00, EE_Min: 2.50, EE_Max: 8.00, dLys: 0.72, dMet: 0.41, dMetCys: 0.635, dThr: 0.50, dTrp: 0.16, dArg: 0.79, dIso: 0.57, dVal: 0.66, Ca: 4.20, avP: 0.38, Na: 0.18, Cl: 0.20, K: 0.77, LA: 1.20 } },
+      phase3: { label: "Phase III", isLaying: true, intake: 105, prod: 85, egg: 55, targets: { ME: 2550, CP: 16.50, CF_Min: 4.50, CF_Max: 6.00, EE_Min: 2.00, EE_Max: 8.00, dLys: 0.685, dMet: 0.38, dMetCys: 0.59, dThr: 0.48, dTrp: 0.15, dArg: 0.75, dIso: 0.53, dVal: 0.62, Ca: 4.40, avP: 0.32, Na: 0.18, Cl: 0.20, K: 0.76, LA: 1.10 } },
+      phase4: { label: "Phase IV", isLaying: true, intake: 105, prod: 80, egg: 60, targets: { ME: 2500, CP: 16.00, CF_Min: 4.50, CF_Max: 6.00, EE_Min: 2.00, EE_Max: 8.00, dLys: 0.65, dMet: 0.35, dMetCys: 0.55, dThr: 0.45, dTrp: 0.14, dArg: 0.72, dIso: 0.50, dVal: 0.60, Ca: 4.60, avP: 0.30, Na: 0.18, Cl: 0.20, K: 0.75, LA: 1.00 } }
+    };
+
+    let nutrientTargets = [
+      { key: 'ME', dataKey: 'ME', name: 'Metabolizable Energy', unit: 'kcal/kg', rel: '>=', target: 2600.0, step: 1.0 },
+      { key: 'CP', dataKey: 'CP', name: 'Crude Protein', unit: '%', rel: '>=', target: 16.75, step: 0.05 },
+      { key: 'CF_Min', dataKey: 'CF', name: 'Crude Fiber (Min)', unit: '%', rel: '>=', target: 4.50, step: 0.10 },
+      { key: 'CF_Max', dataKey: 'CF', name: 'Crude Fiber (Max)', unit: '%', rel: '<=', target: 6.00, step: 0.10 },
+      { key: 'EE_Min', dataKey: 'EE', name: 'Ether Extract (Min)', unit: '%', rel: '>=', target: 2.50, step: 0.10 },
+      { key: 'EE_Max', dataKey: 'EE', name: 'Ether Extract (Max)', unit: '%', rel: '<=', target: 8.00, step: 0.10 },
+      { key: 'dLys', dataKey: 'dLys', name: 'Digestible Lysine', unit: '%', rel: '>=', target: 0.72, step: 0.01 },
+      { key: 'dMet', dataKey: 'dMet', name: 'Digestible Methionine', unit: '%', rel: '>=', target: 0.41, step: 0.01 },
+      { key: 'dMetCys', dataKey: 'dMetCys', name: 'Digestible Met + Cys', unit: '%', rel: '>=', target: 0.635, step: 0.01 },
+      { key: 'dThr', dataKey: 'dThr', name: 'Digestible Threonine', unit: '%', rel: '>=', target: 0.50, step: 0.01 },
+      { key: 'dTrp', dataKey: 'dTrp', name: 'Digestible Tryptophan', unit: '%', rel: '>=', target: 0.16, step: 0.01 },
+      { key: 'dArg', dataKey: 'dArg', name: 'Digestible Arginine', unit: '%', rel: '>=', target: 0.79, step: 0.01 },
+      { key: 'dIso', dataKey: 'dIso', name: 'Digestible Isoleucine', unit: '%', rel: '>=', target: 0.57, step: 0.01 },
+      { key: 'dVal', dataKey: 'dVal', name: 'Digestible Valine', unit: '%', rel: '>=', target: 0.66, step: 0.01 },
+      { key: 'Ca', dataKey: 'Ca', name: 'Calcium (Ca)', unit: '%', rel: '>=', target: 4.20, step: 0.05 },
+      { key: 'avP', dataKey: 'avP', name: 'Available Phosphorus', unit: '%', rel: '>=', target: 0.38, step: 0.01 },
+      { key: 'Na', dataKey: 'Na', name: 'Sodium (Na)', unit: '%', rel: '>=', target: 0.18, step: 0.01 },
+      { key: 'Cl', dataKey: 'Cl', name: 'Chloride (Cl)', unit: '%', rel: '<=', target: 0.20, step: 0.01 },
+      { key: 'K', dataKey: 'K', name: 'Potassium (K)', unit: '%', rel: '>=', target: 0.77, step: 0.01 },
+      { key: 'LA', dataKey: 'LA', name: 'Linoleic Acid (LA)', unit: '%', rel: '>=', target: 1.20, step: 0.01 }
+    ];
+
+    let workspaceIngredients = [];
+    MASTER_INGREDIENT_DB.forEach(ing => {
+      if (ing.isEssential) {
+        let clone = JSON.parse(JSON.stringify(ing));
+        clone.active = true;
+        if (clone.id === 'saltpure') { clone.min = 0.05; }
+        else if (clone.min === 0) { clone.min = (clone.price >= 100) ? 0.01 : 0.1; }
+        workspaceIngredients.push(clone);
+      }
+    });
+
+    let currentSolverMode = 'least_cost';
+    let lastShadowData = { ingReducedCosts: {}, nutrientMarginals: {} };
+
+    /* 3. HARDENED TWO-PHASE SIMPLEX LP SOLVER */
+    function solveLinearProgram(c, A_ub, b_ub, A_eq, b_eq, bounds) {
+      const n = c.length;
+      const L = bounds.map(b => b[0]);
+      const U = bounds.map(b => b[1]);
+
+      for (let i = 0; i < n; i++) {
+        if (U[i] < L[i] - 1e-9) return { success: false, message: 'Invalid bounds' };
+      }
+
+      const ineqRows = [], ineqRhs = [];
+      const numOrigIneq = A_ub.length;
+      for (let r = 0; r < numOrigIneq; r++) {
+        let rhs = b_ub[r];
+        for (let i = 0; i < n; i++) rhs -= A_ub[r][i] * L[i];
+        ineqRows.push([...A_ub[r]]);
+        ineqRhs.push(rhs);
+      }
+      for (let i = 0; i < n; i++) {
+        const row = new Array(n).fill(0);
+        row[i] = 1.0;
+        ineqRows.push(row);
+        ineqRhs.push(Math.max(0, U[i] - L[i]));
+      }
+
+      const eqRows = [], eqRhs = [];
+      for (let r = 0; r < A_eq.length; r++) {
+        let rhs = b_eq[r];
+        for (let i = 0; i < n; i++) rhs -= A_eq[r][i] * L[i];
+        eqRows.push([...A_eq[r]]);
+        eqRhs.push(rhs);
+      }
+
+      const mIneq = ineqRows.length, mEq = eqRows.length, m = mIneq + mEq;
+      let numSlack = 0, numArt = 0;
+      const rowMeta = [];
+
+      for (let r = 0; r < mIneq; r++) {
+        if (ineqRhs[r] >= -1e-11) {
+          ineqRhs[r] = Math.max(0, ineqRhs[r]);
+          rowMeta.push({ type: 'le', sign: 1, slackIdx: numSlack++, artIdx: -1 });
+        } else {
+          rowMeta.push({ type: 'ge', sign: -1, slackIdx: numSlack++, artIdx: numArt++ });
+        }
+      }
+      for (let r = 0; r < mEq; r++) {
+        if (eqRhs[r] >= -1e-11) {
+          eqRhs[r] = Math.max(0, eqRhs[r]);
+          rowMeta.push({ type: 'eq', sign: 1, slackIdx: -1, artIdx: numArt++ });
+        } else {
+          rowMeta.push({ type: 'eq', sign: -1, slackIdx: -1, artIdx: numArt++ });
+        }
+      }
+
+      const totalVars = n + numSlack + numArt;
+      const T = Array.from({ length: m + 2 }, () => new Float64Array(totalVars + 1));
+      const basis = new Int32Array(m);
+
+      for (let r = 0; r < m; r++) {
+        const isIneq = r < mIneq;
+        const srcRow = isIneq ? ineqRows[r] : eqRows[r - mIneq];
+        const srcRhs = isIneq ? ineqRhs[r] : eqRhs[r - mIneq];
+        const meta = rowMeta[r];
+        for (let i = 0; i < n; i++) T[r][i] = meta.sign * srcRow[i];
+        T[r][totalVars] = meta.sign * srcRhs;
+
+        if (meta.type === 'le') {
+          const sCol = n + meta.slackIdx; T[r][sCol] = 1.0; basis[r] = sCol;
+        } else if (meta.type === 'ge') {
+          const sCol = n + meta.slackIdx, aCol = n + numSlack + meta.artIdx;
+          T[r][sCol] = -1.0; T[r][aCol] = 1.0; basis[r] = aCol;
+        } else {
+          const aCol = n + numSlack + meta.artIdx; T[r][aCol] = 1.0; basis[r] = aCol;
+        }
+      }
+
+      for (let i = 0; i < n; i++) T[m][i] = c[i];
+      for (let a = 0; a < numArt; a++) T[m + 1][n + numSlack + a] = 1.0;
+      for (let r = 0; r < m; r++) {
+        if (basis[r] >= n + numSlack) {
+          for (let j = 0; j <= totalVars; j++) T[m + 1][j] -= T[r][j];
+        }
+      }
+
+      function pivot(pRow, pCol) {
+        const pivVal = T[pRow][pCol];
+        for (let j = 0; j <= totalVars; j++) T[pRow][j] /= pivVal;
+        T[pRow][totalVars] = Math.max(0, T[pRow][totalVars]);
+        for (let r = 0; r < m + 2; r++) {
+          if (r !== pRow) {
+            const factor = T[r][pCol];
+            if (Math.abs(factor) > 1e-13) {
+              for (let j = 0; j <= totalVars; j++) T[r][j] -= factor * T[pRow][j];
+              if (r < m && Math.abs(T[r][totalVars]) < 1e-12) T[r][totalVars] = 0;
+            }
+          }
+        }
+        basis[pRow] = pCol;
+      }
+
+      function runSimplex(objRow, maxColLimit) {
+        let iter = 0; const maxIter = 800;
+        while (iter++ < maxIter) {
+          let pCol = -1, minVal = -1e-9;
+          for (let j = 0; j < maxColLimit; j++) {
+            if (T[objRow][j] < minVal) { minVal = T[objRow][j]; pCol = j; }
+          }
+          if (pCol === -1) return true;
+          let pRow = -1, minRatio = Infinity;
+          for (let r = 0; r < m; r++) {
+            const a = T[r][pCol];
+            if (a > 1e-9) {
+              const rhs = Math.max(0, T[r][totalVars]);
+              const ratio = rhs / a;
+              if (ratio < minRatio - 1e-12 || (Math.abs(ratio - minRatio) <= 1e-12 && basis[r] > (pRow >= 0 ? basis[pRow] : -1))) {
+                minRatio = ratio; pRow = r;
+              }
+            }
+          }
+          if (pRow === -1) return false;
+          pivot(pRow, pCol);
+        }
+        return false;
+      }
+
+      if (numArt > 0) {
+        if (!runSimplex(m + 1, totalVars) || -T[m + 1][totalVars] > 1e-5) {
+          return { success: false, message: 'Infeasible' };
+        }
+        // Safely expel degenerate artificial variables from basis without inverting RHS sign
+        for (let r = 0; r < m; r++) {
+          if (basis[r] >= n + numSlack) {
+            T[r][totalVars] = 0;
+            for (let j = 0; j < n + numSlack; j++) {
+              if (Math.abs(T[r][j]) > 1e-7) {
+                if (T[r][j] < 0) {
+                  for (let k = 0; k <= totalVars; k++) T[r][k] = -T[r][k];
+                  T[r][totalVars] = 0;
+                }
+                pivot(r, j);
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      if (!runSimplex(m, n + numSlack)) return { success: false, message: 'Phase II failed' };
+
+      const xPrime = new Float64Array(n);
+      for (let r = 0; r < m; r++) {
+        if (basis[r] < n) xPrime[basis[r]] = Math.max(0, T[r][totalVars]);
+      }
+      const x = new Array(n);
+      let totalCost = 0;
+      for (let i = 0; i < n; i++) {
+        x[i] = Math.min(U[i], Math.max(L[i], xPrime[i] + L[i]));
+        totalCost += x[i] * c[i];
+      }
+      const ineqMarginals = new Array(numOrigIneq).fill(0);
+      for (let r = 0; r < numOrigIneq; r++) {
+        ineqMarginals[r] = Math.abs(T[m][n + rowMeta[r].slackIdx]);
+      }
+      const reducedCosts = new Array(n).fill(0);
+      for (let i = 0; i < n; i++) reducedCosts[i] = T[m][i];
+
+      return { success: true, x, fun: totalCost, ineqMarginals, reducedCosts };
+    }
+
+    /* 4. FORMULATION ENGINE */
+    function buildLPMatrices(activeIngs, options = {}) {
+      const { overrideTargets = {}, maximizeEnergy = false, ignoreKeys = [] } = options;
+      const n = activeIngs.length;
+      const c = activeIngs.map(ing => maximizeEnergy ? -Number(ing.ME || 0) : Number(ing.price || 0));
+      const bounds = activeIngs.map(ing => [Number(ing.min || 0), Number(ing.max || 0)]);
+      const A_eq = [new Array(n).fill(1.0)], b_eq = [100.0], A_ub = [], b_ub = [], constraintKeys = [];
+
+      nutrientTargets.forEach(t => {
+        if (ignoreKeys.includes(t.key)) return;
+        const targetVal = (overrideTargets[t.key] !== undefined) ? overrideTargets[t.key] : Number(t.target || 0);
+        
+        if (t.rel === '>=') {
+          A_ub.push(activeIngs.map(ing => -Number(ing[t.dataKey] || 0)));
+          b_ub.push(-100.0 * targetVal);
+          constraintKeys.push(t.key);
+        } else if (t.rel === '<=') {
+          A_ub.push(activeIngs.map(ing => Number(ing[t.dataKey] || 0)));
+          b_ub.push(100.0 * targetVal);
+          constraintKeys.push(t.key);
+        }
+      });
+      return { c, A_ub, b_ub, A_eq, b_eq, bounds, constraintKeys };
+    }
+
+    function optimizeFormula(mode = 'least_cost') {
+      currentSolverMode = mode;
+      const activeIngs = workspaceIngredients.filter(ing => ing.active);
+      if (activeIngs.length === 0) {
+        showToast('Please select at least one active ingredient.');
+        return;
+      }
+      workspaceIngredients.forEach(ing => { if (!ing.active) ing.qty = 0; });
+
+      const tier2Ignore = ['CF_Min', 'CF_Max', 'EE_Min', 'EE_Max'];
+      const tier3Ignore = [...tier2Ignore, 'K', 'LA', 'dTrp', 'dArg', 'dIso', 'dVal'];
+      const tier4bIgnore = [...tier3Ignore, 'Cl', 'Na'];
+
+      if (mode === 'max_energy') {
+        let usedIgnore = ['ME'];
+        let p1 = buildLPMatrices(activeIngs, { maximizeEnergy: true, ignoreKeys: usedIgnore });
+        let r1 = solveLinearProgram(p1.c, p1.A_ub, p1.b_ub, p1.A_eq, p1.b_eq, p1.bounds);
+        if (!r1.success) {
+          usedIgnore = ['ME', 'Cl', 'Na', ...tier3Ignore];
+          const p2 = buildLPMatrices(activeIngs, { maximizeEnergy: true, ignoreKeys: usedIgnore });
+          r1 = solveLinearProgram(p2.c, p2.A_ub, p2.b_ub, p2.A_eq, p2.b_eq, p2.bounds);
+        }
+        if (r1.success) {
+          activeIngs.forEach((ing, idx) => ing.qty = r1.x[idx]);
+          const achievedME = -r1.fun / 100.0;
+          computeShadowPrices(activeIngs, { ME: achievedME - 0.0001 }, usedIgnore.filter(k => k !== 'ME'));
+          recalculateAll();
+          showToast(`Maximized Energy to ${fmt4(achievedME)} kcal/kg!`);
+          return;
+        }
+      }
+
+      // 1. STRICT SOLVE (Try hitting all 20 parameters perfectly)
+      const strictProb = buildLPMatrices(activeIngs, { maximizeEnergy: false });
+      const strictRes = solveLinearProgram(strictProb.c, strictProb.A_ub, strictProb.b_ub, strictProb.A_eq, strictProb.b_eq, strictProb.bounds);
+
+      if (strictRes.success) {
+        activeIngs.forEach((ing, idx) => ing.qty = strictRes.x[idx]);
+        storeShadowResults(activeIngs, strictProb.constraintKeys, strictRes);
+        recalculateAll();
+        showToast('Optimal Formula Found (All 20 Targets Met)!');
+        return;
+      }
+
+      // 2. TIER 2 FALLBACK (Relax Fat and Fiber boundaries first)
+      const fProb2 = buildLPMatrices(activeIngs, { maximizeEnergy: false, ignoreKeys: tier2Ignore });
+      const fRes2 = solveLinearProgram(fProb2.c, fProb2.A_ub, fProb2.b_ub, fProb2.A_eq, fProb2.b_eq, fProb2.bounds);
+
+      if (fRes2.success) {
+        activeIngs.forEach((ing, idx) => ing.qty = fRes2.x[idx]);
+        storeShadowResults(activeIngs, fProb2.constraintKeys, fRes2);
+        recalculateAll();
+        showToast('Formula Built (Fat/Fiber bounds relaxed to protect Energy & CP)');
+        return;
+      }
+
+      // 3. TIER 3 FALLBACK (Relax minor aminos and K/LA)
+      const fProb3 = buildLPMatrices(activeIngs, { maximizeEnergy: false, ignoreKeys: tier3Ignore });
+      const fRes3 = solveLinearProgram(fProb3.c, fProb3.A_ub, fProb3.b_ub, fProb3.A_eq, fProb3.b_eq, fProb3.bounds);
+
+      if (fRes3.success) {
+        activeIngs.forEach((ing, idx) => ing.qty = fRes3.x[idx]);
+        storeShadowResults(activeIngs, fProb3.constraintKeys, fRes3);
+        recalculateAll();
+        showToast('Formula Built (Minor targets relaxed. Chlorine and Energy protected)');
+        return;
+      }
+
+      // 4A. ULTIMATE FALLBACK A (Find highest ME possible with Electrolytes intact)
+      const maxMeCheckProb = buildLPMatrices(activeIngs, { maximizeEnergy: true, ignoreKeys: ['ME', ...tier3Ignore] });
+      const maxMeCheckRes = solveLinearProgram(maxMeCheckProb.c, maxMeCheckProb.A_ub, maxMeCheckProb.b_ub, maxMeCheckProb.A_eq, maxMeCheckProb.b_eq, maxMeCheckProb.bounds);
+      
+      if (maxMeCheckRes.success) {
+        const maxPossibleME = (-maxMeCheckRes.fun / 100.0);
+        const rProb = buildLPMatrices(activeIngs, { 
+          maximizeEnergy: false, 
+          ignoreKeys: tier3Ignore,
+          overrideTargets: { ME: Math.max(0, maxPossibleME - 1.0) } 
+        });
+        const rRes = solveLinearProgram(rProb.c, rProb.A_ub, rProb.b_ub, rProb.A_eq, rProb.b_eq, rProb.bounds);
+        
+        if (rRes.success) {
+          activeIngs.forEach((ing, idx) => ing.qty = rRes.x[idx]);
+          storeShadowResults(activeIngs, rProb.constraintKeys, rRes);
+          recalculateAll();
+          showToast(`Hit maximum possible ME (${fmt4(maxPossibleME)} kcal). Add oil to go higher.`);
+          return;
+        }
+      }
+
+      // 4B. ULTIMATE FALLBACK B (Relax Na/Cl deadlock when Sodium Bicarb or Oil is absent)
+      const maxMeElectrolyteProb = buildLPMatrices(activeIngs, { maximizeEnergy: true, ignoreKeys: ['ME', ...tier4bIgnore] });
+      const maxMeElectrolyteRes = solveLinearProgram(maxMeElectrolyteProb.c, maxMeElectrolyteProb.A_ub, maxMeElectrolyteProb.b_ub, maxMeElectrolyteProb.A_eq, maxMeElectrolyteProb.b_eq, maxMeElectrolyteProb.bounds);
+
+      if (maxMeElectrolyteRes.success) {
+        const maxPossibleME = (-maxMeElectrolyteRes.fun / 100.0);
+        const meTargetObj = nutrientTargets.find(t => t.key === 'ME');
+        const desiredME = meTargetObj ? meTargetObj.target : 2600;
+        const effectiveME = Math.min(desiredME, Math.max(0, maxPossibleME - 1.0));
+
+        const rProbB = buildLPMatrices(activeIngs, {
+          maximizeEnergy: false,
+          ignoreKeys: tier4bIgnore,
+          overrideTargets: { ME: effectiveME }
+        });
+        const rResB = solveLinearProgram(rProbB.c, rProbB.A_ub, rProbB.b_ub, rProbB.A_eq, rProbB.b_eq, rProbB.bounds);
+
+        if (rResB.success) {
+          activeIngs.forEach((ing, idx) => ing.qty = rResB.x[idx]);
+          storeShadowResults(activeIngs, rProbB.constraintKeys, rResB);
+          recalculateAll();
+          showToast(`Formula Built (Na/Cl & ME relaxed to ${fmt4(effectiveME)} kcal — add NaHCO3/Oil).`);
+          return;
+        }
+      }
+
+      // 5. COMPLETE INFEASIBILITY: Reset active quantities so stale data never persists
+      workspaceIngredients.forEach(ing => { ing.qty = 0; });
+      lastShadowData = { ingReducedCosts: {}, nutrientMarginals: {} };
+      recalculateAll();
+      showToast('Infeasible constraints! Check ingredient Min/Max bounds & essential minerals.');
+    }
+
+    function computeShadowPrices(activeIngs, overrideTargets = {}, ignoreKeys = []) {
+      const prob = buildLPMatrices(activeIngs, { overrideTargets, maximizeEnergy: false, ignoreKeys });
+      const res = solveLinearProgram(prob.c, prob.A_ub, prob.b_ub, prob.A_eq, prob.b_eq, prob.bounds);
+      if (res.success) storeShadowResults(activeIngs, prob.constraintKeys, res);
+    }
+
+    function storeShadowResults(activeIngs, constraintKeys, res) {
+      lastShadowData.ingReducedCosts = {};
+      activeIngs.forEach((ing, idx) => lastShadowData.ingReducedCosts[ing.id] = res.reducedCosts[idx] || 0);
+      lastShadowData.nutrientMarginals = {};
+      constraintKeys.forEach((key, idx) => lastShadowData.nutrientMarginals[key] = (res.ineqMarginals[idx] || 0) * 100.0);
+    }
+
+    /* 5. UI ACTIONS & PHASE / INTAKE SCALING */
+    function updateIngredientBoundsForPhase(phaseKey) {
+      const phaseData = FLOCK_PHASES[phaseKey];
+      const isLaying = phaseData ? phaseData.isLaying : false;
+      workspaceIngredients.forEach(ing => {
+        if (ing.id === 'lsp') {
+          if (isLaying) { ing.min = 8.0; ing.max = 15.0; }
+          else if (phaseKey === 'prelay') { ing.min = 2.0; ing.max = 6.5; }
+          else { ing.min = 1.0; ing.max = 3.0; }
+        }
+        if (ing.id === 'dcp') { ing.min = isLaying ? 0.5 : 0.1; ing.max = 5.0; }
+        if (ing.id === 'saltpure') { ing.min = 0.05; ing.max = 0.3; }
+      });
+    }
+
+    function updateTargetsFromIntake() {
+      const rawIntake = parseFloat(document.getElementById('inputIntake').value) || 100;
+      const intakeG = Math.min(300, Math.max(10, rawIntake));
+      const key = document.getElementById('phaseSelector').value;
+      const phaseData = FLOCK_PHASES[key];
+      
+      if (phaseData) {
+        const refIntake = phaseData.intake || 100.0;
+        // Clamp scaling factor to biological limits [0.5x, 1.6x] to prevent impossible >100% concentrations
+        const scaleFactor = Math.min(1.6, Math.max(0.5, refIntake / intakeG));
+        const unscaledKeys = ['ME', 'CF_Min', 'CF_Max', 'EE_Min', 'EE_Max', 'Cl'];
+
+        nutrientTargets.forEach(t => {
+          if (phaseData.targets[t.key] !== undefined) {
+            if (phaseData.isLaying && t.rel === '>=' && !unscaledKeys.includes(t.key)) {
+              t.target = phaseData.targets[t.key] * scaleFactor;
+            } else {
+              t.target = phaseData.targets[t.key];
+            }
+          }
+        });
+      }
+    }
+
+    function onIntakeChange() {
+      updateTargetsFromIntake();
+      optimizeFormula('least_cost');
+    }
+
+    function applySelectedPhase() {
+      const key = document.getElementById('phaseSelector').value;
+      const phaseData = FLOCK_PHASES[key];
+      if (!phaseData) return;
+      
+      document.getElementById('inputIntake').value = phaseData.intake;
+      document.getElementById('inputProdPct').value = phaseData.prod;
+      document.getElementById('inputEggWeight').value = phaseData.egg;
+      
+      updateIngredientBoundsForPhase(key);
+      updateTargetsFromIntake();
+      optimizeFormula('least_cost');
+      showToast(`Targets mapped to ${phaseData.label}`);
+    }
+
+    /* 6. DB MODAL LOGIC */
+    function openDbModal() {
+      document.getElementById('modalDbSearch').classList.remove('hidden');
+      document.getElementById('modalDbSearch').classList.add('flex');
+      renderDbModal();
+    }
+    function closeDbModal() {
+      document.getElementById('modalDbSearch').classList.add('hidden');
+      document.getElementById('modalDbSearch').classList.remove('flex');
+    }
+    
+    function renderDbModal() {
+      const query = document.getElementById('dbSearchInput').value.toLowerCase();
+      const list = document.getElementById('dbModalList');
+      list.innerHTML = '';
+      MASTER_INGREDIENT_DB.forEach(ing => {
+        if (!ing.name.toLowerCase().includes(query)) return;
+        const inWorkspace = workspaceIngredients.some(w => w.id === ing.id);
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="py-3 pl-5 pr-2 font-bold text-slate-800">${ing.name}</td>
+          <td class="py-3 px-2 text-right text-slate-600 font-semibold">₹${fmt4(ing.price)}</td>
+          <td class="py-3 px-2 text-right text-slate-600">${fmt4(ing.CP)}%</td>
+          <td class="py-3 px-2 text-right text-slate-600">${fmt4(ing.ME)}</td>
+          <td class="py-3 pl-2 pr-5 text-center">
+            ${inWorkspace 
+              ? `<span class="px-2 py-1 rounded bg-slate-100 text-slate-500 font-bold text-[10px]"><i class="fa-solid fa-check"></i></span>`
+              : `<button onclick="addFromDb('${ing.id}')" class="px-3 py-1 rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-[11px] shadow-sm cursor-pointer"><i class="fa-solid fa-plus mr-1"></i> Add</button>`
+            }
+          </td>
+        `;
+        list.appendChild(tr);
+      });
+    }
+
+    function addFromDb(id) {
+      const item = MASTER_INGREDIENT_DB.find(i => i.id === id);
+      if (item) {
+        const clone = JSON.parse(JSON.stringify(item));
+        clone.active = true;
+        
+        const phaseKey = document.getElementById('phaseSelector').value;
+        const isLaying = FLOCK_PHASES[phaseKey] ? FLOCK_PHASES[phaseKey].isLaying : false;
+        
+        if (clone.id === 'lsp') {
+          if (isLaying) { clone.min = 8.0; clone.max = 15.0; }
+          else if (phaseKey === 'prelay') { clone.min = 2.0; clone.max = 6.5; }
+          else { clone.min = 1.0; clone.max = 3.0; }
+        }
+        else if (clone.id === 'dcp') { clone.min = isLaying ? 0.5 : 0.1; clone.max = 5.0; }
+        else if (clone.id === 'saltpure') { clone.min = 0.05; clone.max = 0.3; }
+        else if (clone.min === 0) {
+          clone.min = clone.price >= 100 ? 0.01 : 0.1;
+        }
+        
+        workspaceIngredients.push(clone);
+        showToast(`Added ${clone.name}`);
+        renderDbModal();
+        optimizeFormula('least_cost');
+      }
+    }
+
+    function removeIngredient(idx) {
+      workspaceIngredients.splice(idx, 1);
+      optimizeFormula('least_cost');
+    }
+
+    function recalculateAll() {
+      const batchSize = Math.max(1, parseFloat(document.getElementById('inputBatchSize').value) || 100);
+      const intakeG = Math.max(1, parseFloat(document.getElementById('inputIntake').value) || 100);
+      const prodPct = Math.max(0, parseFloat(document.getElementById('inputProdPct').value) || 0);
+      const eggWeightG = Math.max(0, parseFloat(document.getElementById('inputEggWeight').value) || 0);
+      const compBag = Math.max(1, parseFloat(document.getElementById('inputCompetitorBag').value) || 1950);
+
+      const scale = batchSize / 100.0;
+      const dailyEggMassG = (prodPct / 100.0) * eggWeightG;
+      document.getElementById('displayEggMass').textContent = `${fmt4(dailyEggMassG)} g/day`;
+      
+      let tWt = 0, tCost = 0;
+      workspaceIngredients.forEach(ing => {
+        if (ing.active) {
+          tWt += Number(ing.qty || 0);
+          tCost += Number(ing.qty || 0) * Number(ing.price || 0);
+        }
+      });
+
+      const ckg = tWt > 0 ? (tCost / tWt) : 0;
+      const c50 = ckg * 50.0;
+      const bCost = ckg * batchSize;
+      const cHDay = ckg * (intakeG / 1000.0);
+      const cEggMass = dailyEggMassG > 0 ? ckg * (intakeG / dailyEggMassG) : 0;
+      const cEgg = prodPct > 0 ? (cHDay / (prodPct / 100.0)) : 0;
+      const fcr = dailyEggMassG > 0 ? (intakeG / dailyEggMassG) : 0;
+      const savBag = tWt > 0 ? (compBag - c50) : 0;
+
+      document.getElementById('kpiCost100kg').textContent = `₹${fmtCurrency4(tCost)}`;
+      document.getElementById('kpiScaledBatchCost').textContent = `Batch (${fmt4(batchSize)} kg): ₹${fmtCurrency4(bCost)}`;
+      document.getElementById('kpiBag50kg').textContent = `₹${fmtCurrency4(c50)}`;
+      document.getElementById('kpiCostPerKg').textContent = `₹${fmt4(ckg)}`;
+      document.getElementById('kpiCostPerHenDay').textContent = `₹${fmt4(cHDay)}`;
+      document.getElementById('kpiCostPerEggMass').textContent = `₹${fmt4(cEggMass)}`;
+      document.getElementById('kpiCostPerEgg').textContent = `₹${fmt4(cEgg)}`;
+      document.getElementById('kpiFCR').textContent = fmt4(fcr);
+
+      const savEl = document.getElementById('kpiSavingsPerBag');
+      savEl.textContent = `${savBag >= 0 ? '+' : ''}₹${fmtCurrency4(savBag)}`;
+      savEl.className = `text-lg sm:text-xl font-extrabold mt-1 ${savBag >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      document.getElementById('kpiSavingsPerTon').textContent = `Per Ton: ${savBag >= 0 ? '+' : ''}₹${fmtCurrency4(savBag * 20.0)}`;
+
+      const wtBadge = document.getElementById('badgeTotalWeight');
+      wtBadge.textContent = `${fmt4(tWt)} kg`;
+      wtBadge.className = Math.abs(Number(fmt4(tWt)) - 100.0000) <= 0.0001
+        ? 'font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800'
+        : 'font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+      document.getElementById('solverModeBadge').textContent = currentSolverMode;
+
+      renderIngredientTable(scale, tWt, tCost);
+      renderMatrixEditor();
+      renderNutrientAudit(tWt);
+    }
+
+    function renderIngredientTable(scale, tWt, tCost) {
+      const tbody = document.getElementById('ingredientTableBody');
+      tbody.innerHTML = '';
+      workspaceIngredients.forEach((ing, idx) => {
+        const c = ing.active ? (ing.qty * ing.price) : 0;
+        const skg = ing.active ? (ing.qty * scale) : 0;
+        const tr = document.createElement('tr');
+        tr.className = ing.active ? 'hover:bg-slate-50/80' : 'bg-slate-50/50 opacity-60';
+        tr.innerHTML = `
+          <td class="py-2.5 pl-4 pr-2 text-center"><input type="checkbox" ${ing.active ? 'checked' : ''} onchange="onToggleIngredient(${idx}, this.checked)" class="w-4 h-4 rounded text-emerald-600 cursor-pointer" /></td>
+          <td class="py-2.5 px-2 font-bold text-slate-800">${ing.name}</td>
+          <td class="py-2.5 px-2 text-right"><input type="number" step="0.0001" min="0" value="${fmt4(ing.price)}" onchange="onEditIngField(${idx}, 'price', this.value)" class="w-20 text-right font-semibold text-slate-800 bg-white border border-slate-300 rounded px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" /></td>
+          <td class="py-2.5 px-2 text-right"><input type="number" step="0.0001" min="0" value="${fmt4(ing.min)}" onchange="onEditIngField(${idx}, 'min', this.value)" class="w-16 text-right text-slate-700 bg-white border border-slate-300 rounded px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" /></td>
+          <td class="py-2.5 px-2 text-right"><input type="number" step="0.0001" min="0" value="${fmt4(ing.max)}" onchange="onEditIngField(${idx}, 'max', this.value)" class="w-16 text-right text-slate-700 bg-white border border-slate-300 rounded px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500" /></td>
+          <td class="py-2.5 px-2 text-right bg-emerald-50/40"><input type="number" step="0.0001" value="${ing.active ? fmt4(ing.qty) : '0.0000'}" ${!ing.active ? 'disabled' : ''} onchange="onManualQtyChange(${idx}, this.value)" class="w-20 text-right font-extrabold ${ing.qty > 0.00005 ? 'text-emerald-900 border-emerald-400 bg-white' : 'text-slate-400 border-slate-200 bg-slate-50'} border rounded px-1.5 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-600" /></td>
+          <td class="py-2.5 px-2 text-right font-semibold text-slate-700">${fmt4(skg)}</td>
+          <td class="py-2.5 px-2 text-right font-bold text-slate-800">₹${fmt4(c)}</td>
+          <td class="py-2.5 pl-2 pr-4 text-center"><button onclick="removeIngredient(${idx})" class="text-rose-500 hover:text-rose-700 transition cursor-pointer" title="Remove"><i class="fa-solid fa-trash-can"></i></button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderMatrixEditor() {
+      const tbody = document.getElementById('matrixEditorBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      workspaceIngredients.forEach((ing, idx) => {
+        let cells = `<td class="py-1.5 px-2.5 font-semibold text-slate-800 truncate max-w-[120px]" title="${ing.name}">${ing.name}</td>`;
+        ['ME', 'CP', 'CF', 'EE', 'dLys', 'dMet', 'dMetCys', 'dThr', 'dTrp', 'dArg', 'dIso', 'dVal', 'Ca', 'avP', 'Na', 'Cl', 'K', 'LA'].forEach(cKey => {
+          cells += `<td class="py-1 px-1 text-right"><input type="number" step="0.0001" value="${fmt4(ing[cKey])}" onchange="onEditMatrixCell(${idx}, '${cKey}', this.value)" class="w-14 sm:w-16 text-right bg-slate-50 hover:bg-white focus:bg-white border border-slate-200 rounded px-1 py-0.5 text-[11px] font-medium text-slate-800" /></td>`;
+        });
+        const tr = document.createElement('tr');
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderNutrientAudit(tWt) {
+      const tbody = document.getElementById('nutrientAuditBody');
+      tbody.innerHTML = '';
+      let passCount = 0;
+      const results = {};
+      nutrientTargets.forEach((t, idx) => {
+        let wSum = 0;
+        workspaceIngredients.forEach(i => { if (i.active) wSum += Number(i.qty || 0) * Number(i[t.dataKey] || 0); });
+        const dietConc = tWt > 0 ? (wSum / tWt) : 0;
+        const eConc = Number(fmt4(dietConc)), eTarg = Number(fmt4(t.target));
+        const passed = tWt > 0 && (t.rel === '>=' ? (eConc >= eTarg) : (eConc <= eTarg));
+        if (passed) passCount++;
+        results[t.key] = { evalConc: eConc, evalTarget: eTarg };
+        
+        const diff = eConc - eTarg;
+        const tr = document.createElement('tr');
+        tr.className = passed ? 'hover:bg-slate-50' : 'bg-rose-50/70';
+        tr.innerHTML = `
+          <td class="py-2.5 pl-4 pr-2"><div class="font-bold text-slate-800">${t.name}</div><div class="text-[10px] text-slate-400">Diff: ${diff>=0?'+':''}${fmt4(diff)} ${t.unit}</div></td>
+          <td class="py-2.5 px-2 text-right"><div class="flex items-center justify-end gap-1"><select onchange="onEditNutrientRel(${idx}, this.value)" class="border rounded px-1 py-0.5 text-[11px] font-bold text-slate-700 outline-none"><option value=">=" ${t.rel==='>='?'selected':''}>&gt;=</option><option value="<=" ${t.rel==='<='?'selected':''}>&lt;=</option></select><input type="number" step="0.0001" value="${fmt4(t.target)}" onchange="onEditNutrientTarget(${idx}, this.value)" class="w-20 text-right font-bold border rounded px-1.5 py-1 focus:ring-2 focus:ring-emerald-500" /></div></td>
+          <td class="py-2.5 px-2 text-right font-extrabold ${passed?'text-slate-900':'text-rose-700'}">${fmt4(dietConc)} <span class="text-[10px] font-normal text-slate-400">${t.unit}</span></td>
+          <td class="py-2.5 pl-2 pr-4 text-center">${passed ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">PASS</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 border border-rose-300">FAIL</span>'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const wtOk = Math.abs(Number(fmt4(tWt)) - 100.0) <= 0.0001;
+      const pill = document.getElementById('auditSummaryPill'), badg = document.getElementById('kpiTargetsBadge');
+      pill.textContent = badg.textContent = `${passCount} / ${nutrientTargets.length} PASS`;
+      pill.className = (passCount === nutrientTargets.length && wtOk)
+        ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300'
+        : 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300';
+      badg.className = (passCount === nutrientTargets.length && wtOk)
+        ? 'font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+        : 'font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+
+      const ingBody = document.getElementById('shadowIngredientBody');
+      ingBody.innerHTML = '';
+      workspaceIngredients.filter(i => i.active).forEach(ing => {
+        const rc = lastShadowData.ingReducedCosts[ing.id] || 0;
+        let badge = '', txt = '';
+        if (Math.abs(ing.min - ing.max) < 1e-6) { badge = 'Fixed'; txt = 'Locked'; }
+        else if (ing.qty <= ing.min + 1e-4) { badge = 'Min Bound'; txt = rc > 0.0001 ? `<span class="text-rose-700 font-bold">Drop ₹${fmt4(rc)}</span>` : `At Floor`; }
+        else if (Math.abs(ing.qty - ing.max) < 1e-4) { badge = 'Maxed'; txt = 'Capped'; }
+        else { badge = 'In Mix'; txt = 'Optimal'; }
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-2 font-semibold text-slate-800">${ing.name}</td><td class="py-2 text-right text-slate-600">₹${fmt4(ing.price)}</td><td class="py-2 text-right"><span class="px-1.5 py-0.5 rounded bg-slate-100 font-semibold">${badge}</span></td><td class="py-2 text-right">${txt}</td>`;
+        ingBody.appendChild(tr);
+      });
+
+      const nutBody = document.getElementById('shadowNutrientBody');
+      nutBody.innerHTML = '';
+      nutrientTargets.forEach(t => {
+        const mar = lastShadowData.nutrientMarginals[t.key] || 0;
+        const r = results[t.key];
+        const isB = wtOk && r && Math.abs(r.evalConc - r.evalTarget) <= 0.0005;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td class="py-2 font-semibold text-slate-800">${t.name}</td><td class="py-2 text-right text-slate-600">${t.rel} ${fmt4(t.target)}</td><td class="py-2 text-right">${isB?'<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">BINDING</span>':'Slack'}</td><td class="py-2 text-right font-bold ${mar>0.0001?'text-emerald-800':'text-slate-400'}">${mar>0.0001?`₹${fmt4(mar)}/u`:'₹0.0000'}</td>`;
+        nutBody.appendChild(tr);
+      });
+      return { results, passCount };
+    }
+
+    function onToggleIngredient(i, c) { 
+      workspaceIngredients[i].active = c; 
+      if (!c) {
+        workspaceIngredients[i].qty = 0; 
+      } else {
+        if (workspaceIngredients[i].min === 0) {
+          workspaceIngredients[i].min = (workspaceIngredients[i].price >= 100) ? 0.01 : 0.1;
+        }
+      }
+      optimizeFormula(); 
+    }
+    
+    function onEditIngField(i, f, v) {
+      const n = parseFloat(v);
+      if (!isNaN(n) && n >= 0) {
+        workspaceIngredients[i][f] = n;
+        optimizeFormula();
+      }
+    }
+    function onManualQtyChange(i, v) {
+      const n = parseFloat(v);
+      if (!isNaN(n) && n >= 0) {
+        currentSolverMode = 'manual';
+        workspaceIngredients[i].qty = n;
+        recalculateAll();
+      }
+    }
+    function onEditMatrixCell(i, k, v) {
+      const n = parseFloat(v);
+      if (!isNaN(n) && n >= 0) {
+        workspaceIngredients[i][k] = n;
+        optimizeFormula();
+      }
+    }
+    
+    function onEditNutrientTarget(i, v) { 
+      const n = parseFloat(v); 
+      if (!isNaN(n) && n >= 0) { 
+        nutrientTargets[i].target = n; 
+        optimizeFormula(); 
+      } 
+    }
+    
+    function onEditNutrientRel(i, v) {
+      if (v === '>=' || v === '<=') {
+        nutrientTargets[i].rel = v;
+        optimizeFormula();
+      }
+    }
+    function toggleMatrixView() {
+      document.getElementById('nutrientMatrixContainer').classList.toggle('hidden');
+    }
+    function switchShadowTab(t) {
+      document.getElementById('panelIngShadow').classList.toggle('hidden', t !== 'ingredients');
+      document.getElementById('panelNutShadow').classList.toggle('hidden', t !== 'nutrients');
+      document.getElementById('tabBtnIngShadow').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${t==='ingredients'?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600'}`;
+      document.getElementById('tabBtnNutShadow').className = `px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${t==='nutrients'?'bg-emerald-700 text-white':'bg-slate-100 text-slate-600'}`;
+    }
+
+    function copyMillSheet() {
+      const bSize = parseFloat(document.getElementById('inputBatchSize').value) || 100;
+      const scale = bSize / 100.0;
+      let lines = [`POULTRYMIX PRO — MIXING SHEET | Batch: ${fmt4(bSize)} kg\n--------------------------------------------------------------\nIngredient                      |  100kg (%) |  Batch (kg)`];
+      let t100 = 0, tKg = 0;
+      workspaceIngredients.filter(i => i.active && i.qty > 0.00005).forEach(ing => {
+        const bKg = ing.qty * scale;
+        t100 += ing.qty;
+        tKg += bKg;
+        lines.push(`${ing.name.padEnd(31).slice(0,31)} | ${fmt4(ing.qty).padStart(9)}% | ${fmt4(bKg).padStart(11)}`);
+      });
+      lines.push(`--------------------------------------------------------------\nTOTAL BATCH                     | ${fmt4(t100).padStart(9)}% | ${fmt4(tKg).padStart(11)}`);
+      const text = lines.join('\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Mill Sheet copied to clipboard!'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Mill Sheet copied to clipboard!');
+      }
+    }
+
+    let toastTmr = null;
+    function showToast(m) {
+      const b = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = m;
+      b.classList.remove('hidden');
+      b.classList.add('flex');
+      clearTimeout(toastTmr);
+      toastTmr = setTimeout(() => {
+        b.classList.add('hidden');
+        b.classList.remove('flex');
+      }, 3500);
+    }
+
+    window.onload = function() { applySelectedPhase(); };
+  </script>
+</body>
+</html>
